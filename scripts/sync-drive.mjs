@@ -303,6 +303,7 @@ const AVGIFTER_OUTPUT = resolve(__dirname, '..', 'data', 'avgifter.json');
 const STYRELSE_OUTPUT = resolve(__dirname, '..', 'data', 'styrelse.json');
 const INNEHALL_OUTPUT = resolve(__dirname, '..', 'data', 'innehall.json');
 const DRIFTINFO_OUTPUT = resolve(__dirname, '..', 'data', 'driftinfo.json');
+const NYHETER_OUTPUT = resolve(__dirname, '..', 'data', 'nyheter.json');
 
 async function fetchSheetValues(spreadsheetId) {
   // Hämtar alla värden från första bladet (Sheet1 / Blad1).
@@ -517,6 +518,80 @@ async function syncDriftinfo(rootEntries) {
   }
 }
 
+// Nyheter-sheeten har en rad per nyhet: Rubrik | Text | Datum | Tid | Plats | Visa till
+// Rader utan rubrik hoppas över. Ordningen i arket är ordningen på sajten.
+export function parseNyheterSheet(rows) {
+  if (!rows || rows.length === 0) return [];
+  const headers = rows[0].map(normalizeHeader);
+  const col = (...candidates) => {
+    for (const c of candidates) {
+      const i = headers.indexOf(c);
+      if (i !== -1) return i;
+    }
+    return -1;
+  };
+  const cols = {
+    rubrik:    col('rubrik', 'titel'),
+    text:      col('text', 'beskrivning'),
+    datum:     col('datum'),
+    tid:       col('tid', 'klockslag'),
+    plats:     col('plats'),
+    visa_till: col('visatill', 'synligtill'),
+  };
+  if (cols.rubrik === -1) {
+    console.warn('  ⚠️  Kunde inte hitta kolumnen "Rubrik" i Nyheter-Sheeten.');
+    console.warn('     Hittade kolumner:', headers);
+    return [];
+  }
+
+  const items = [];
+  for (const row of rows.slice(1)) {
+    const get = (k) => (cols[k] === -1 ? '' : (row[cols[k]] || '').trim());
+    if (!get('rubrik')) continue;
+    items.push({
+      rubrik: get('rubrik'),
+      text: get('text'),
+      datum: get('datum'),
+      tid: get('tid'),
+      plats: get('plats'),
+      visa_till: get('visa_till'),
+    });
+  }
+  return items;
+}
+
+async function syncNyheter(rootEntries) {
+  const sheet = rootEntries.find(
+    (f) => f.mimeType === SHEET_MIME && /nyhet|aktuellt/i.test(f.name)
+  );
+  // Till skillnad från de andra arken skriver vi en tom lista när arket saknas:
+  // tar styrelsen bort Nyheter-arket ska nyheterna försvinna från sajten,
+  // inte hänga kvar från förra körningen.
+  let items = [];
+  let source = {};
+  if (!sheet) {
+    console.log('  (ingen Nyheter-sheet hittades i rot-mappen)');
+  } else {
+    console.log(`📰  Hittade nyheter-sheet: "${sheet.name}"`);
+    try {
+      items = parseNyheterSheet(await fetchSheetValues(sheet.id));
+      source = {
+        sourceSheet: sheet.name,
+        sourceUrl: `https://docs.google.com/spreadsheets/d/${sheet.id}/edit`,
+      };
+      console.log(`     ${items.length} nyhet(er) parsade`);
+    } catch (err) {
+      // Lämna förra körningens fil orörd hellre än att tömma den på ett nätverksfel
+      console.error(`  ❌  Nyheter-sync misslyckades: ${err.message}`);
+      return;
+    }
+  }
+  const output = { lastUpdated: new Date().toISOString(), ...source, items };
+  await mkdir(dirname(NYHETER_OUTPUT), { recursive: true });
+  await writeFile(NYHETER_OUTPUT, JSON.stringify(output, null, 2) + '\n', 'utf8');
+  console.log(`     Skrev ${NYHETER_OUTPUT}`);
+}
+
 async function syncAvgifter(rootEntries) {
   // Leta efter en Google Sheet i rot-mappen med "avgift" i namnet
   const sheet = rootEntries.find(
@@ -552,11 +627,12 @@ async function main() {
   const rootFolders = rootEntries.filter((e) => e.mimeType === FOLDER_MIME);
   const rootPdfs    = rootEntries.filter((e) => ALLOWED_MIME_TYPES.has(effectiveMimeType(e))).map(toDoc);
 
-  // Avgifter, styrelse, innehåll, driftinfo synkas från Sheets i rot-mappen
+  // Avgifter, styrelse, innehåll, driftinfo och nyheter synkas från Sheets i rot-mappen
   await syncAvgifter(rootEntries);
   await syncStyrelse(rootEntries);
   await syncInnehall(rootEntries);
   await syncDriftinfo(rootEntries);
+  await syncNyheter(rootEntries);
 
   // Plana PDF:er direkt i rot-mappen → övriga
   if (rootPdfs.length > 0) {

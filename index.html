@@ -32,6 +32,21 @@
   </div>
 </header>
 
+<!--
+  Driftinfo och Aktuellt ligger ovanför hero: på mobil är hero högre än
+  skärmen, så under den skulle ingen se dem utan att scrolla.
+
+  DRIFTINFORMATION — fylls i dynamiskt av js/driftinfo.js från data/driftinfo.json.
+  Hanteras via Driftinfo-Sheet:en i Drive. Töm rubrik-cellen för att stänga av bannern.
+-->
+<div id="driftinfo"></div>
+
+<!--
+  AKTUELLT — fylls i dynamiskt av js/nyheter.js från data/nyheter.json.
+  Hanteras via Nyheter-Sheet:en i Drive, en rad per nyhet.
+-->
+<div id="nyheter"></div>
+
 <section class="hero">
   <div class="container hero-content">
     <h1>Fiber till Bara</h1>
@@ -59,12 +74,6 @@
     </div>
   </div>
 </section>
-
-<!--
-  DRIFTINFORMATION — fylls i dynamiskt av js/driftinfo.js från data/driftinfo.json.
-  Hanteras via Driftinfo-Sheet:en i Drive. Töm rubrik-cellen för att stänga av bannern.
--->
-<div id="driftinfo"></div>
 
 <section class="section">
   <div class="container">
@@ -175,6 +184,7 @@
 </script>
 <script src="js/dynamic-text.js"></script>
 <script src="js/driftinfo.js"></script>
+<script src="js/nyheter.js"></script>
 
 </body>
 </html>

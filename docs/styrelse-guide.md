@@ -13,7 +13,7 @@ Lägg alltid alla signerade styrelseprotokoll och protokoll från årsstämmor i
 
 ## 2. Kalkylarken (Sheets)
 
-Det finns fyra Google-kalkylark i Bara Fibers publika Drive: **Avgifter**, **Innehåll**, **Styrelse** och **Driftinfo**. Dessa uppdateras efterhand som information förändras. När du justerar något i ett ark reflekteras det automatiskt på hemsidan inom 4 timmar. Du kan också trigga synken direkt på GitHub under **Actions → Run workflow**.
+Det finns fem Google-kalkylark i Bara Fibers publika Drive: **Avgifter**, **Innehåll**, **Styrelse**, **Driftinfo** och **Nyheter**. Dessa uppdateras efterhand som information förändras. När du justerar något i ett ark reflekteras det automatiskt på hemsidan inom 4 timmar. Du kan också trigga synken direkt på GitHub under **Actions → Run workflow**.
 
 **Viktigt — ändra aldrig kolumn-rubrikerna, då slutar synken förstå datan:**
 
@@ -21,6 +21,7 @@ Det finns fyra Google-kalkylark i Bara Fibers publika Drive: **Avgifter**, **Inn
 - Innehåll: `Nyckel, Värde`
 - Styrelse: `Roll, Namn, Mandat`
 - Driftinfo: `Nyckel, Värde`
+- Nyheter: `Rubrik, Text, Datum, Tid, Plats, Visa till`
 
 ## 3. Driftinfo — driftstörningar på sajten
 
@@ -53,7 +54,24 @@ Töm `rubrik`-cellen. Bannern försvinner automatiskt. Du kan lämna övriga cel
 
 **Tips:** skriv ett naturligt klockslag i `uppdaterad` (t.ex. "28 maj kl 17:01"), så vet medlemmar exakt hur färsk informationen är.
 
-## 4. Återgång till gamla sajten (one.com WebsiteBuilder)
+## 4. Nyheter — Aktuellt på förstasidan
+
+Nyheter-arket styr rutan **Aktuellt** högst upp på förstasidan. Varje rad är en nyhet, och de visas i samma ordning som i arket.
+
+| Rubrik | Text | Datum | Tid | Plats | Visa till |
+|---|---|---|---|---|---|
+| Årsstämma 2027 | Alla medlemmar är välkomna … | 2027-03-21 | 16:00 | Värbygården | |
+
+- **Rubrik** — måste fyllas i. Rader utan rubrik visas inte.
+- **Text** — brödtext. Radbrytningar i cellen följer med.
+- **Datum** — för händelser, i formatet YYYY-MM-DD. Då visas en kalenderbricka och en knapp *Lägg till i kalendern*, och nyheten försvinner av sig själv dagen efter händelsen.
+- **Tid** — t.ex. 16:00. Lämnas den tom blir det en heldagshändelse i kalendern. Med tid läggs händelsen in som två timmar lång.
+- **Plats** — valfritt.
+- **Visa till** — valfritt datum (YYYY-MM-DD) då nyheten ska tas bort. Går före Datum, så du kan låta en kallelse ligga kvar en vecka efter stämman om du vill.
+
+En nyhet utan Datum och utan Visa till ligger kvar tills du tar bort raden. Finns inga synliga nyheter visas ingen Aktuellt-ruta alls.
+
+## 5. Återgång till gamla sajten (one.com WebsiteBuilder)
 
 Om det skulle behövas kan du återställa den gamla sajten genom DNS-ändringar hos one.com. Mejlen påverkas inte — endast webbtrafiken.
 
